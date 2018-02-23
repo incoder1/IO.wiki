@@ -88,11 +88,16 @@ According Bjarne Stroustrup C++ do not have input and output operators, and it c
 * Call to any input or output method should be exceptions safe, i.e. should not throw (noexcept) and guaranty for not throwing;
 * Should be an option to build input/output error handling i.e. use or not to use C++ exceptions;
 * Textual input/output should be based on top of binary  API;
-* Reference implementation streams should use system operating system calls rather than C library, to avoid C library file buffers overheads;
 * C++ 11 language and standard library features like noexcept, movable semantic with perfect forwarding, as well as system error should be used were relevant;
 * Smart pointers (smart references) rather than raw pointer on reference or scoped resource owning like foo(std::fostream&) for polymorphic class objects
+
+### Implementation principles
 * No side effects where possible, or guaranty for thread safety where no possibility to avoid side effects
 * Constructors and destructor must not throw
+* Reference implementation streams should use system operating system calls rather than C library, to avoid C library file buffers overheads;
+* Performance does meter, but with compromise with the development effort
+* As less external dependencies as possible, to avoid DLL hell
+
 
 ## Smart pointer with intrusive reference counting strategy 
 C ++ Technical Report 1 introduces generic smart pointer library addition into C ++ standard library. Interfaces was moved from Boost smart pointer. However for intrusive reference counting strategy implemented over the make_shared/enable_shared_from_this instead of boost :: intrusive_ptr template. make_shared/enable_shared_from_this together with shared_ptr has the benefit of intrusive_ptr the - it is generic and can not be used with the legacy code without modifying it. And in the same time is uses 8 or 16 additional bytes peer each smart reference for 32 and 64 bit CPU architecture correspondingly. IO is new library, so it can save some memory using boost:intrusive_ptr. 
@@ -105,8 +110,10 @@ or multiple unreadable definitions like
 
 Short names always have next pattern `s_[reference_type_name]` for example `s_read_channel`. 
 
-IO also provides base class for simplify implementing reference on implementation with intrusive reference counting strategy called io::object. 
+IO also provides base class for simplify implementing reference on implementation with intrusive reference counting strategy called `io::object`.
+ 
 If you implementing your own interface which is expected to be used with intrusive smart pointer you can use following technique:
+
 ` class my_operation: public io::object {
  public:
    constexpr my_operation() noexept:
