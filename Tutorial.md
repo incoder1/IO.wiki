@@ -140,6 +140,9 @@ Core interfaces are read_channel and write_channel. This is synchronous low leve
 
 If you need some simple operation like copy a file or write socket input into a file you can use `transfer` function. `transfer` taking a source input channel and destination write channel, together with error code and temporary buffer size as function arguments, and doing data tranfering loop.
 
+### Compatibility with C++ standard library streams
+<stream.hpp> header constants templates which can be used to fast build std::istream and std::ostream streams on top of read and write channels. There is pre-defined type definitions for char, wchar_t, char16_t and char32_t streams. See [iostreams](https://github.com/incoder1/IO/tree/master/examples/iostreams) example.
+
 ## Files
 Most common usage of input/output system is files.  files.hpp header provides operating system depended file descriptor API.
 File class has same API for Microsoft Windows or POSIX like operating system (GNU/Linux, MacOS X, FreeBSD etc) but different implementations.
@@ -221,21 +224,69 @@ And with unsafe will looks like:
 `
 
 # Console framework
-## UNICODE input and output
-### Windows console and UNICODE
-## Alternative cin, cout and cerr
-## Terminal colors support
+
+IO provides a console read and write channels for console (terminal) mode. To access console API include <console.hpp> header. IO console have next advantages over the standard library std::cin/std::cout/std::cerr streams.
+
+* Locale is fully under your control, i.e. nether C library nor default std::imbique used.
+* Support for colored input output 
+* Support for UNICODE input and output including windows console 
+* You can output a huge amount of text into console without multiple flushing stream buffers on their overflow   
+
+Console have next disadvantages over standard streams
+
+* On Windows piping is not working. I.e. `myapp.exe >> log.txt` will produce a 0 bytes file;
+* On Windows a GUI application will allocate a console i.e. application windows + an additional console window;
+* If you put some binary data like float or integers directly to console binary channels, without converting them into string values result is undefined;
+
+### Alternative cin, cout and cerr
+
+There are standard library like console streams provided by io::console class. All of them supports UTF-8 input data, character set reconverting (trans-coding) will be done automatically.
 
 # Text 
 ## Character sets and UNICODE
-## Byte Order Mark (BOM) 
-## Character sets and converting between different character sets 
-## Non cryptographic string hashing
-## Constant string
-## Save memory with dynamic string pooling 
 
-# XML
+IO contains the API for converting string data between different code-pages. Conversations is build on top if iconv raw C API. POSIX libc/libc++ provides iconv out of the box, when MS Windows needs iconv as an additional dll.
+If you simply need to convert between const char*/const wchar_t*/const char16_t*/const char32_t* raw C character arrays you can use transcode family functions can be found at charsetcvt.hpp header. API for standard library strings std::string can be found at <text.hpp> header. See [chconv example](https://github.com/incoder1/IO/tree/master/examples/chconv)
+
+## Non cryptographic string hashing
+If you need to have a predictable and fast non cryptographic hash functions for strings or arrays of raw data, you can found an API in hashing.hpp header. 
+`hash_bytes` function provides MurMur32 hash function for 32-bit CPU architecture,  and Google City Hash for 64-bit CPU architecture.
+
+## Constant string
+constant_string is container for dynamically allocated raw C style zero ending string. const_string is nether std::string nor C++ 17 string_view. It is considered you will store some UTF-8 character in this string. Benefit from this class is following: 
+* immutability - can be used as a class field
+* Works like intrusive smart pointer 
+* Ability to convert into mutable standard library string of UTF-8, UTF-16[LE|BE] and UTF-32[LE|BE] (not exception safe)
+ 
+## Save memory with dynamic string pooling 
+If you program expecting to work with big amount of same strings allocated in dynamic memory, you can use IO string pooling. String pooling is build on top std::unordered_map and storing cached_string classes. cached_string in many aspects is similar to const_string, but unlike const_string a few functions implemented differently. For example comparing to cache_string object will bring to comparing to underlying pointers instead of referencing to std::strcmp. See [stringpool example](https://github.com/incoder1/IO/tree/master/examples/stringpool) for more details
+
+# XML 
+IO contains functionality is reading and writing eXtensible Markup Language (XML) data format. IO XML is differ from most another C/C++ librarians for XML parsing and XML processing.
+
+### What is inside
+* Java like Streaming API for XML parsing StAX (Pool parsing API)
+* No any C/C++ dependencies on another XML libraries. E.g. IO XML is not a expat/msxml/libxml2 etc wrapper.
+* XML reader API to simplify reading XML into POCO structures or a primitive classes
+* Support for exceptions and rtti compiler options off (except for generating XSD from POCO)
+* Writing XML from POCO classes using template meta-programming techniques
+* Generating XSD schema from POCO classes using template meta-programming techniques
+* Auto detecting latin1/ASCII/CP-1252/UTF-8/UTF-[16|32][LE|BE] XML file encoding
+* lexical cast API for XML
+
+### Differences from full XML processors
+
+This is non validating parser i.e. no XML structure validation using DTD or XSD yet provided. 
+
+XML syntax will be validated, i.e validation for valid XML characters, correct XML prologue and initial section, correct XML names and W3C attributes rolls like only one attribute with the same name and balanced root node. 
+
 ## XML Parsing with StAX XML pool API
+A pool API for parsing XML. Unlike SAX or SAX like parsers (for example expat) you don't have to put any callbacks into parser. Parsing flow is fully under your control. This API is useful is you need to process some huge XML files, or need to extract only a specific data from a huge common XML. Memory used internally is limited to 16 mib as max. Initially parser uses a OS page size memory buffer (4k in most cases), buffer growing exponentially each time parser need more data unless 16 mib limit. A complete parsing example with commentaries can be found (xmlparse)[https://github.com/incoder1/IO/tree/master/examples/xmlparse]
+
 ### Reading XML into POCO classes or raw  C structures structures 
-## Writing XML from POCO classes 
-### Generating XSD schema from POCO  
+There is a facade on top for event reader API to simplify reading data into POCO structures. A complete parsing example with commentaries can be found (xml_deserializing example)[https://github.com/incoder1/IO/tree/master/examples/xml_deserializing]
+
+### Writing XML and generating XSD shemas from POCO classes
+
+Library using template meta-progrmming for a reflection like serializing POCO into XML. All what you need is provide the required XML stricture to XML writer complete example can be found at (xml_marshalling)[https://github.com/incoder1/IO/tree/master/examples/xml_marshalling] .  When you have a C++ RTTI on, which is good idea for debugging build you can also generate XSD schema. 
+NOTE! This functionality is not exception safe, unlike most parts of the library.  
