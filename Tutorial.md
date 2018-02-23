@@ -136,12 +136,89 @@ If you implementing your own interface which is expected to be used with intrusi
 The channles.hpp header defines pure virtual classes (interfaces) with generic input output API.  
 Core interfaces are read_channel and write_channel. This is synchronous low level binary input/output operations. There is read_write_channel for resources like TCP network sockets and random_access_channel interface for resources like a file.
 
+### Transferring data between read and write channels. 
+
+If you need some simple operation like copy a file or write socket input into a file you can use `transfer` function. `transfer` taking a source input channel and destination write channel, together with error code and temporary buffer size as function arguments, and doing data tranfering loop.
+
 ## Files
+Most common usage of input/output system is files.  files.hpp header provides operating system depended file descriptor API.
+File class has same API for Microsoft Windows or POSIX like operating system (GNU/Linux, MacOS X, FreeBSD etc) but different implementations.
+You can – check file existence, create a new file and open it for: reading, writing or read/write mode with random access. 
+
 ## Network Sockets
-### SSL and TLS security channels addition
+
+IO provides TCP/IP sockets channel. Implementation is bases on system sockets API. I.e. winsocks2 on MS Windows and Berklay sockets on POSIX. At the moment only synchronous TCP client side socket channel implemented. 
+
+sockets.hpp header declares networking interfaces
+
+Unlike asio/boost asio or C++ 17 standard library networking extension (c++ 17 asio) IO doesn't care about ipv4 or ipv6 on API level.  You can open a read_write channel from IP V4 or IP V6 ip address or a NAT/DNS host name. 
+
+
+For example:
+
+`
+ std::error_code ec;
+ const io::net::socket_factory *sf = io::net::socket_factory::instance(ec);
+ io::check_error_code(ec);
+ io::s_socket s = sf->client_tcp_socket(ec, "google.com", 80);
+ io::check_error_code(ec);
+ io::s_read_write_channel raw_ch = tpc_socket->connect(ec);
+`   
+### SSL and TLS security channels (not provided for MS VC++)
+
+If you need a secured encrypted TCP/IP i.e. TLS/SSL sockets you can use the <net/secure_channel.hpp> implementation. This implementation is build on top GNU TLS library.
+
+Generally obtaining a secure channel looks like following:
+
+`
+    const io::net::secure::service *sec_service = io::net::secure::service::instance(ec);
+    io::check_error_code( ec );
+    io::s_read_write_channel raw_ch = tpc_socket->connect(ec);
+    io::check_error_code( ec );
+    io::s_read_write_channel sch = sec_service->new_client_connection(ec, std::move(raw_ch) );
+` 
+
+Alternatively you can implement it on some another TLS/SSL implementation like Botan, OpenSSL, embed tls etc. It is not recommended to use windows schannel/sspi since TLS version 1.2 is provided starting from newest Windows 10. 
+
+
 ### Unique Resource Identifier (URI) 
+
+IO has a class for work with Unique Resource Identifiers (URI/URL). Interface can be found at <net/secure_channel.hpp> header. 
+Class is able to split/parse a URI on sections and contains a list of ports for well known protocols. 
+
 ## Error handling
+Generally IO API using system error C++ standard library functionality for handing errors, rather then exceptions. If a function can fail for some reason, for example hardware or networking issues during input/output or out of memory state 
+this function taking reference to a std::error_code as a first argument.
+You can handle the error according your requirement, and in the same time when you are ok with the program termination on error you can use `check_error_code(std::error_code&)` function. This function check the error code, and if it identify an error error message will be print into process error stream. Windows GUI application will show this error using MessageBoxEx pop-up dialog. Then check_error_code normally exit the current process with returning error code as the process exit result if C++ exceptions off when IO binary build. When exceptions was on, error_check will throw std::system_error.  
+
 ### unsafe wrapper template
+If you don't want to call `check_error_code` each time you are calling some read or wite method sort of API have a `unsafe` wrapper template. For example code without `unsafe` will looks like following:
+
+`
+  std::error_code ec;
+  std::size_t read = in->read(ec, array, bytes);
+  io::check_error_code(ec);
+  std::size_t written = 0, wrt;
+  while(written != read) {
+   wrt = out->write(ec, array, read-written);
+   io::check_error_code(ec);
+   writtein += wrt;
+   array += wrt;
+  }
+`  
+And with unsafe will looks like:
+`
+ std::error_code ec;
+ io::unsafe<io::read_channel> src( std::move(in) );
+ io::unsafe<io::write_channel> dst( std::move(out) );
+ std::size_t read = src.read(ec, array, bytes);
+  std::size_t written = 0, wrt;
+  while(written != read) {
+   wrt = out.write(ec, array, read-written);
+   writtein += wrt;
+   array += wrt;
+ }
+`
 
 # Console framework
 ## UNICODE input and output
