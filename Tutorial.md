@@ -51,26 +51,26 @@ Difference from std::vector<uint8_t>
 
 Typical usage of byte_buffer:
 
-> std::error_code ec;
-> io::byte_buffer buff = io::byte_buffer::allocate(ec, 1024);
-> io::check_error_code(ec);
-> buff.put(123);
-> buff.put("Hello world!");
-> buff.put(123.456);
-> buff.flip();
-> out->write(ec, buff.position.get(), buffer.size() );
-> io::check_error_code(ec);
+`std::error_code ec;
+ io::byte_buffer buff = io::byte_buffer::allocate(ec, 1024);
+ io::check_error_code(ec);
+ buff.put(123);
+ buff.put("Hello world!");
+ buff.put(123.456);
+ buff.flip();
+ out->write(ec, buff.position.get(), buffer.size() );
+ io::check_error_code(ec);`
 
 or
 
-> std::error_code ec;
-> io::byte_buffer buff = io::byte_buffer::allocate(ec, 1024);
-> std::size_t read = in->read(ec, buff.position.get(), buff.capacity() );
-> io::check_error_code(ec);
-> buff.move(read);
-> buff.flip();
-> out->write(ec, buff.position.get(), buffer.size() );
-> io::check_error_code(ec);
+` std::error_code ec;
+ io::byte_buffer buff = io::byte_buffer::allocate(ec, 1024);
+ std::size_t read = in->read(ec, buff.position.get(), buff.capacity() );
+ io::check_error_code(ec);
+ buff.move(read);
+ buff.flip();
+ out->write(ec, buff.position.get(), buffer.size() );
+ io::check_error_code(ec);`
 
 
 # Generic Input and output interface
@@ -89,36 +89,44 @@ According Bjarne Stroustrup C++ do not have input and output operators, and it c
 * Should be an option to build input/output error handling i.e. use or not to use C++ exceptions;
 * Textual input/output should be based on top of binary  API;
 * Reference implementation streams should use system operating system calls rather than C library, to avoid C library file buffers overheads;
-* C++ 11 language features like noexcept or or system error should be used were relevant;
-* Smart pointers rather than raw pointer on reference or scoped resource owning like foo(std::fostream&)
+* C++ 11 language and standard library features like noexcept, movable semantic with perfect forwarding, as well as system error should be used were relevant;
+* Smart pointers (smart references) rather than raw pointer on reference or scoped resource owning like foo(std::fostream&) for polymorphic class objects
 * No side effects where possible, or guaranty for thread safety where no possibility to avoid side effects
+* Constructors and destructor must not throw
 
 ## Smart pointer with intrusive reference counting strategy 
-C ++ Technical Report 1 introduces generic smart pointer library addition into C ++ standard library. Interfaces was moved from Boost smart pointer. However for intrusive reference counting strategy implemented over the make_shared/enable_shared_from_this instead of boost :: intrusive_ptr template. make_shared/enable_shared_from_this together with shared_ptr has the benefit of intrusive_ptr the - it is generic and can not be used with the legacy code without modifying it. And in the same time is uses 8 or 16 additional bytes peer each smart reference for 32 and 64 bit CPU architecture correspondingly. IO is new library, so it can save some memory using boost:intrusive_ptr. If you using boost in your project, you can define IO_HAS_BOOST macro and let IO build system know about boost (cmake will pick up it automatically if boost is available). Otherwise IO will use embedded intrusive_ptr extracted from boost.  
-IO provides type definitions for smart references to avoid long type names like boost::intrusive_ptr<io::read_channel> or multiple unreadable definitions like auto rch = f.open_for_read(ec);
-Short names always have next pattern s_[reference_type_name] for example s_read_channel. 
+C ++ Technical Report 1 introduces generic smart pointer library addition into C ++ standard library. Interfaces was moved from Boost smart pointer. However for intrusive reference counting strategy implemented over the make_shared/enable_shared_from_this instead of boost :: intrusive_ptr template. make_shared/enable_shared_from_this together with shared_ptr has the benefit of intrusive_ptr the - it is generic and can not be used with the legacy code without modifying it. And in the same time is uses 8 or 16 additional bytes peer each smart reference for 32 and 64 bit CPU architecture correspondingly. IO is new library, so it can save some memory using boost:intrusive_ptr. 
+
+If you using boost in your project, you can define IO_HAS_BOOST macro and let IO build system know about boost (cmake will pick up it automatically if boost is available). Otherwise IO will use embedded intrusive_ptr extracted from boost.  
+IO provides type definitions for smart references to avoid long type names like 
+` boost::intrusive_ptr<io::read_channel> `
+or multiple unreadable definitions like 
+` auto rch = f.open_for_read(ec);`
+
+Short names always have next pattern > s_[reference_type_name] for example > s_read_channel. 
+
 IO also provides base class for simplify implementing reference on implementation with intrusive reference counting strategy called io::object. 
 If you implementing your own interface which is expected to be used with intrusive smart pointer you can use following technique:
-> class my_operation: public io::object {
-> public:
->   constexpr my_operation() noexept:
->    io::object()
-> {}
-> void foo() {}
-> virtual ~my_operation() noexcept override;
-> };
-> …
-> my_operation::~ my_operation()
-> {}
-> DECLARE_IPTR(my_operation);
-> ….
-> s_my_operation op(new (std::nothrow) my_operation() );
-> if(op)
->    op->foo();
+` class my_operation: public io::object {
+ public:
+   constexpr my_operation() noexept:
+    io::object()
+ {}
+ void foo() {}
+ virtual ~my_operation() noexcept override;
+ };
+ …
+ my_operation::~ my_operation()
+ {}
+ DECLARE_IPTR(my_operation);
+ …
+ s_my_operation op(new (std::nothrow) my_operation() );
+ if(op)
+    op->foo();`
 
 ## Channels
 The channles.hpp header defines pure virtual classes (interfaces) with generic input output API.  
-Core interfaces are read_channel and write_channel. This is synchronous low level binary input/output operations.  There are read_write_channel for resouces like TCP network sockets and random_access_channel interface for resources like a file.
+Core interfaces are read_channel and write_channel. This is synchronous low level binary input/output operations. There is read_write_channel for resources like TCP network sockets and random_access_channel interface for resources like a file.
 
 ## Files
 ## Network Sockets
