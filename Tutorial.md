@@ -45,7 +45,7 @@ Byte buffer is dynamic memory array container with uint8_t background data array
 
 Difference from std::vector<uint8_t>
 * Byte buffer is non copyable, but movable. E.g you if you need put a buffer a function parameter you should use reference or move reference;
-* Unlike Vector byte buffer can not extend underlying dynamically allocated memory block. Memory allocation and reallocation is under your direct control; 
+* Unlike Vector byte buffer can not extend underlying dynamically allocated memory block without your direct instructions. Memory allocation and reallocation is under your direct control; 
 * Unlike any STL containers all byte buffer method never throws, including std::bad_alloc, and can be used when exceptions support is off by compiler options;  
 * Byte buffer have no begin and end iterators. Position and last iterators exist instead. Position is set on the first byte where data can be pushed into, and the last shows on last pointer just after last buffer filled byte. 
 
