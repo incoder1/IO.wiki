@@ -186,7 +186,7 @@ Alternatively you can implement it on some another TLS/SSL implementation like B
 
 ### Unique Resource Identifier (URI) 
 
-IO has a class for work with Unique Resource Identifiers (URI/URL). Interface can be found at <net/secure_channel.hpp> header. 
+IO has a class for work with Unique Resource Identifiers (URI/URL). Interface can be found at <net/uri.hpp> header. 
 Class is able to split/parse a URI on sections and contains a list of ports for well known protocols. 
 
 ## Error handling
