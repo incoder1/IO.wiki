@@ -103,7 +103,7 @@ IO provides type definitions for smart references to avoid long type names like
 or multiple unreadable definitions like 
 ` auto rch = f.open_for_read(ec);`
 
-Short names always have next pattern > s_[reference_type_name] for example > s_read_channel. 
+Short names always have next pattern `s_[reference_type_name]` for example `s_read_channel`. 
 
 IO also provides base class for simplify implementing reference on implementation with intrusive reference counting strategy called io::object. 
 If you implementing your own interface which is expected to be used with intrusive smart pointer you can use following technique:
