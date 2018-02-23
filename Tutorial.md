@@ -268,8 +268,8 @@ IO contains functionality is reading and writing eXtensible Markup Language (XML
 * Java like Streaming API for XML parsing StAX (Pool parsing API)
 * No any C/C++ dependencies on another XML libraries. E.g. IO XML is not a expat/msxml/libxml2 etc wrapper.
 * XML reader API to simplify reading XML into POCO structures or a primitive classes
-* Support for exceptions and rtti compiler options off (except for generating XSD from POCO)
-* Writing XML from POCO classes using template meta-programming techniques
+* Support for exceptions and rtti compiler options off for XML parsing and XML reading
+* Writing XML from POCO classes using template meta-programming techniques, XML format can be specified i.e. use tags or tag attributes
 * Generating XSD schema from POCO classes using template meta-programming techniques
 * Auto detecting latin1/ASCII/CP-1252/UTF-8/UTF-[16|32][LE|BE] XML file encoding
 * lexical cast API for XML
@@ -281,12 +281,12 @@ This is non validating parser i.e. no XML structure validation using DTD or XSD 
 XML syntax will be validated, i.e validation for valid XML characters, correct XML prologue and initial section, correct XML names and W3C attributes rolls like only one attribute with the same name and balanced root node. 
 
 ## XML Parsing with StAX XML pool API
-A pool API for parsing XML. Unlike SAX or SAX like parsers (for example expat) you don't have to put any callbacks into parser. Parsing flow is fully under your control. This API is useful is you need to process some huge XML files, or need to extract only a specific data from a huge common XML. Memory used internally is limited to 16 mib as max. Initially parser uses a OS page size memory buffer (4k in most cases), buffer growing exponentially each time parser need more data unless 16 mib limit. A complete parsing example with commentaries can be found (xmlparse)[https://github.com/incoder1/IO/tree/master/examples/xmlparse]
+A pool API for parsing XML. Unlike SAX or SAX like parsers (for example expat) you don't have to put any callbacks into parser. Parsing flow is fully under your control. This API is useful is you need to process some huge XML files, or need to extract only a specific data from a huge common XML. Memory used internally is limited to 16 mib as max. Initially parser uses a OS page size memory buffer (4k in most cases), buffer growing exponentially each time parser need more data unless 16 mib limit. A complete parsing example with commentaries can be found [xmlparse](https://github.com/incoder1/IO/tree/master/examples/xmlparse)
 
 ### Reading XML into POCO classes or raw  C structures structures 
-There is a facade on top for event reader API to simplify reading data into POCO structures. A complete parsing example with commentaries can be found (xml_deserializing example)[https://github.com/incoder1/IO/tree/master/examples/xml_deserializing]
+There is a facade on top for event reader API to simplify reading data into POCO structures. A complete parsing example with commentaries can be found [xml_deserializing example](https://github.com/incoder1/IO/tree/master/examples/xml_deserializing)
 
-### Writing XML and generating XSD shemas from POCO classes
+### Writing XML and generating XSD schema from POCO classes
 
-Library using template meta-progrmming for a reflection like serializing POCO into XML. All what you need is provide the required XML stricture to XML writer complete example can be found at (xml_marshalling)[https://github.com/incoder1/IO/tree/master/examples/xml_marshalling] .  When you have a C++ RTTI on, which is good idea for debugging build you can also generate XSD schema. 
+Library using template meta-progrmming for a reflection like serializing POCO into XML. All what you need is provide the required XML stricture to XML writer complete example can be found at [xml_marshalling](https://github.com/incoder1/IO/tree/master/examples/xml_marshalling) .  When you have a C++ RTTI on, which is good idea for debugging build you can also generate XSD schema. 
 NOTE! This functionality is not exception safe, unlike most parts of the library.  
