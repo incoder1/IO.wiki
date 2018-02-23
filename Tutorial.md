@@ -22,7 +22,7 @@ Download and install [MSYS2](http://www.msys2.org/) if not yet. Install Gnu Comp
 
 Then install GNU lib-iconv and gnutls-devel packages using pacman, using following commands:
 
-pacman -S pack-config mingw-iconv gnutls-devel 
+`pacman -S pack-config mingw-iconv gnutls-devel`
 
 Now you can build library using GNU make or cmake like described in [README.md](https://github.com/incoder1/IO/blob/master/README.md)
 
@@ -92,6 +92,7 @@ According Bjarne Stroustrup C++ do not have input and output operators, and it c
 * Smart pointers (smart references) rather than raw pointer on reference or scoped resource owning like foo(std::fostream&) for polymorphic class objects
 
 ### Implementation principles
+* Compile twice run everywhere
 * No side effects where possible, or guaranty for thread safety where no possibility to avoid side effects
 * Constructors and destructor must not throw
 * Reference implementation streams should use system operating system calls rather than C library, to avoid C library file buffers overheads;
