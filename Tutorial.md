@@ -115,22 +115,22 @@ IO also provides base class for simplify implementing reference on implementatio
  
 If you implementing your own interface which is expected to be used with intrusive smart pointer you can use following technique:
 
-` class my_operation: public io::object {
- public:
-   constexpr my_operation() noexept:
-    io::object()
- {}
- void foo() {}
- virtual ~my_operation() noexcept override;
- };
- …
- my_operation::~ my_operation()
- {}
- DECLARE_IPTR(my_operation);
- …
- s_my_operation op(new (std::nothrow) my_operation() );
- if(op)
-    op->foo();`
+` class my_operation: public io::object {`
+ `public:`
+   `constexpr my_operation() noexept:`
+    `io::object()`
+ `{}`
+ `void foo() {}`
+ `virtual ~my_operation() noexcept override;`
+ `};`
+ `…`
+ `my_operation::~ my_operation()`
+ `{}`
+ `DECLARE_IPTR(my_operation);`
+ `…`
+ `s_my_operation op(new (std::nothrow) my_operation() );`
+ `if(op)`
+    `op->foo();`
 
 ## Channels
 The channles.hpp header defines pure virtual classes (interfaces) with generic input output API.  
@@ -159,27 +159,24 @@ Unlike asio/boost asio or C++ 17 standard library networking extension (c++ 17 a
 
 For example:
 
-`
- std::error_code ec;
- const io::net::socket_factory *sf = io::net::socket_factory::instance(ec);
- io::check_error_code(ec);
- io::s_socket s = sf->client_tcp_socket(ec, "google.com", 80);
- io::check_error_code(ec);
- io::s_read_write_channel raw_ch = tpc_socket->connect(ec);
-`   
+`std::error_code ec;`
+`const io::net::socket_factory *sf = io::net::socket_factory::instance(ec);`
+`io::check_error_code(ec);`
+`io::s_socket s = sf->client_tcp_socket(ec, "google.com", 80);`
+`io::check_error_code(ec);`
+`io::s_read_write_channel raw_ch = tpc_socket->connect(ec);`
+
 ### SSL and TLS security channels (not provided for MS VC++)
 
 If you need a secured encrypted TCP/IP i.e. TLS/SSL sockets you can use the <net/secure_channel.hpp> implementation. This implementation is build on top GNU TLS library.
 
 Generally obtaining a secure channel looks like following:
 
-`
-    const io::net::secure::service *sec_service = io::net::secure::service::instance(ec);
-    io::check_error_code( ec );
-    io::s_read_write_channel raw_ch = tpc_socket->connect(ec);
-    io::check_error_code( ec );
-    io::s_read_write_channel sch = sec_service->new_client_connection(ec, std::move(raw_ch) );
-` 
+`const io::net::secure::service *sec_service = io::net::secure::service::instance(ec);`
+`io::check_error_code( ec );`
+`io::s_read_write_channel raw_ch = tpc_socket->connect(ec);`
+`io::check_error_code( ec );`
+`io::s_read_write_channel sch = sec_service->new_client_connection(ec, std::move(raw_ch) );`
 
 Alternatively you can implement it on some another TLS/SSL implementation like Botan, OpenSSL, embed tls etc. It is not recommended to use windows schannel/sspi since TLS version 1.2 is provided starting from newest Windows 10. 
 
@@ -197,18 +194,17 @@ You can handle the error according your requirement, and in the same time when y
 ### unsafe wrapper template
 If you don't want to call `check_error_code` each time you are calling some read or wite method sort of API have a `unsafe` wrapper template. For example code without `unsafe` will looks like following:
 
-`
-  std::error_code ec;
-  std::size_t read = in->read(ec, array, bytes);
-  io::check_error_code(ec);
-  std::size_t written = 0, wrt;
-  while(written != read) {
-   wrt = out->write(ec, array, read-written);
-   io::check_error_code(ec);
-   writtein += wrt;
-   array += wrt;
-  }
-`  
+`  std::error_code ec;`
+  `std::size_t read = in->read(ec, array, bytes);`
+  `io::check_error_code(ec);`
+  `std::size_t written = 0, wrt;`
+  `while(written != read) {`
+   `wrt = out->write(ec, array, read-written);`
+   `io::check_error_code(ec);`
+   `writtein += wrt;`
+   `array += wrt;`
+  `}`
+  
 And with unsafe will looks like:
 `
  std::error_code ec;
