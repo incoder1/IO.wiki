@@ -1,4 +1,4 @@
-Assuming you have a program that has some configuration, and this configuration must be stored in some file and this file can be edited manually. You have a few configurations and when only one of them is used, but you don't what to use more then one file to store them.
+Assuming you have a program that has some configuration, and this configuration must be stored in some file and this file can be edited manually. You have a few configurations and only one of them is used, but you don't what to use more then one file to store them.
 
 Classical solution for this task would be properties / ini files. The core issue of such an approach, user can make a typo in such a file, and if this file is not really a trivial, user can not check for the error before running a program. 
 
