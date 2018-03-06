@@ -7,10 +7,11 @@ Library is designed to provide C++ universal input and output with well known in
 At the moment only XML is implemented. Another data-formats is under construction. 
 
 IO is cross platform and cross compiler C++ 11+ run-time library. At the moment following configuration supported (tested):
-Windows 7 and GCC [MSYS2](http://www.msys2.org/)/[MinGW64 MSYS2 distribution](https://mingw-w64.org/doku.php) 
-Windows 10 and GCC [MSYS2](http://www.msys2.org/)/[MinGW64 distribution](https://mingw-w64.org/doku.php) 
-Windows 7 and GCC [MSYS2](http://www.msys2.org/)/[MinGW64 TDM distribution](http://tdm-gcc.tdragon.net/) 
-    
+* Windows 7 and GCC [MSYS2](http://www.msys2.org/)/[MinGW64 MSYS2 distribution](https://mingw-w64.org/doku.php) 
+* Windows 10 and GCC [MSYS2](http://www.msys2.org/)/[MinGW64 distribution](https://mingw-w64.org/doku.php) 
+* Windows 7 and GCC [MSYS2](http://www.msys2.org/)/[MinGW64 TDM distribution](http://tdm-gcc.tdragon.net/) 
+* Windows 10 and MS VC++ 15
+* GNU/Linux and GCC Fedora Core 23+
 
 # Building and installing library
 
