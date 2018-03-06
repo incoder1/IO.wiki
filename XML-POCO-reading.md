@@ -56,7 +56,7 @@ static configuration read_configuration(io::unsafe<io::xml::reader>& rd) {
                 // read enabled field
 	  	tmp = bev.get_attribute("enabled").first;
 	  	ret.enabled = bool_cast::from_string( tmp.data() );
-	  	// read name value from tag
+	  	// read name value from nesting tag
 		bev = rd.next_tag_begin(); // drop to next tag
 		  ret.name = std::string( rd.next_characters().data() );
 		rd.next_tag_end();
