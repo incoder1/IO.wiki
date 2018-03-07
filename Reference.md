@@ -51,8 +51,8 @@ Difference from std::vector<uint8_t>
 * Byte buffer have no begin and end iterators. Position and last iterators exist instead. Position is set on the first byte where data can be pushed into, and the last shows on last pointer just after last buffer filled byte. 
 
 Typical usage of byte_buffer:
-
-`std::error_code ec;
+```c++
+std::error_code ec;
  io::byte_buffer buff = io::byte_buffer::allocate(ec, 1024);
  io::check_error_code(ec);
  buff.put(123);
@@ -61,10 +61,10 @@ Typical usage of byte_buffer:
  buff.flip();
  out->write(ec, buff.position.get(), buffer.size() );
  io::check_error_code(ec);`
-
+```
 or
-
-` std::error_code ec;
+```c++
+std::error_code ec;
  io::byte_buffer buff = io::byte_buffer::allocate(ec, 1024);
  std::size_t read = in->read(ec, buff.position.get(), buff.capacity() );
  io::check_error_code(ec);
@@ -72,7 +72,7 @@ or
  buff.flip();
  out->write(ec, buff.position.get(), buffer.size() );
  io::check_error_code(ec);`
-
+```
 
 # Generic Input and output interface
 According Bjarne Stroustrup C++ do not have input and output operators, and it can be implemented by the language itself. With is means that input and output can be implemented by the library, as well as C++ standard library have input and output streams as the reference implementation. 
@@ -106,32 +106,34 @@ C ++ Technical Report 1 introduces generic smart pointer library addition into C
 
 If you using boost in your project, you can define IO_HAS_BOOST macro and let IO build system know about boost (cmake will pick up it automatically if boost is available). Otherwise IO will use embedded intrusive_ptr extracted from boost.  
 IO provides type definitions for smart references to avoid long type names like 
-` boost::intrusive_ptr<io::read_channel> `
+```c++ boost::intrusive_ptr<io::read_channel> ```
 or multiple unreadable definitions like 
-` auto rch = f.open_for_read(ec);`
+```c++ auto rch = f.open_for_read(ec);```
 
-Short names always have next pattern `s_[reference_type_name]` for example `s_read_channel`. 
+Short names always have next pattern ```c++ s_[reference_type_name]``` for example ```c++ s_read_channel```. 
 
-IO also provides base class for simplify implementing reference on implementation with intrusive reference counting strategy called `io::object`.
+IO also provides base class for simplify implementing reference on implementation with intrusive reference counting strategy called ```c++io::object```.
  
 If you implementing your own interface which is expected to be used with intrusive smart pointer you can use following technique:
-
-` class my_operation: public io::object {`
- `public:`
-   `constexpr my_operation() noexept:`
-    `io::object()`
- `{}`
- `void foo() {}`
- `virtual ~my_operation() noexcept override;`
- `};`
- `…`
- `my_operation::~ my_operation()`
- `{}`
- `DECLARE_IPTR(my_operation);`
- `…`
- `s_my_operation op(new (std::nothrow) my_operation() );`
- `if(op)`
-    `op->foo();`
+```c++
+ class my_operation: public io::object {
+ public:
+   constexpr my_operation() noexept:
+    io::object()
+ {}
+ void foo() 
+ {}
+ virtual ~my_operation() noexcept override;
+ };
+ ...
+ my_operation::~ my_operation()
+ {}
+ DECLARE_IPTR(my_operation);
+ ...
+ s_my_operation op(new (std::nothrow) my_operation() );
+ if(op)
+    op->foo();
+```
 
 ## Channels
 The channles.hpp header defines pure virtual classes (interfaces) with generic input output API.  
@@ -159,25 +161,27 @@ Unlike asio/boost asio or C++ 17 standard library networking extension (c++ 17 a
 
 
 For example:
-
-`std::error_code ec;`
-`const io::net::socket_factory *sf = io::net::socket_factory::instance(ec);`
-`io::check_error_code(ec);`
-`io::s_socket s = sf->client_tcp_socket(ec, "google.com", 80);`
-`io::check_error_code(ec);`
-`io::s_read_write_channel raw_ch = tpc_socket->connect(ec);`
+```c++
+std::error_code ec;
+const io::net::socket_factory *sf = io::net::socket_factory::instance(ec);
+io::check_error_code(ec);
+io::s_socket s = sf->client_tcp_socket(ec, "google.com", 80);
+io::check_error_code(ec);
+io::s_read_write_channel raw_ch = tpc_socket->connect(ec);
+```
 
 ### SSL and TLS security channels (not provided for MS VC++)
 
 If you need a secured encrypted TCP/IP i.e. TLS/SSL sockets you can use the <net/secure_channel.hpp> implementation. This implementation is build on top GNU TLS library.
 
 Generally obtaining a secure channel looks like following:
-
-`const io::net::secure::service *sec_service = io::net::secure::service::instance(ec);`
-`io::check_error_code( ec );`
-`io::s_read_write_channel raw_ch = tpc_socket->connect(ec);`
-`io::check_error_code( ec );`
-`io::s_read_write_channel sch = sec_service->new_client_connection(ec, std::move(raw_ch) );`
+```c++
+const io::net::secure::service *sec_service = io::net::secure::service::instance(ec);
+io::check_error_code( ec );
+io::s_read_write_channel raw_ch = tpc_socket->connect(ec);
+io::check_error_code( ec );
+io::s_read_write_channel sch = sec_service->new_client_connection(ec, std::move(raw_ch) );
+```
 
 Alternatively you can implement it on some another TLS/SSL implementation like Botan, OpenSSL, embed tls etc. It is not recommended to use windows schannel/sspi since TLS version 1.2 is provided starting from newest Windows 10. 
 
@@ -194,20 +198,20 @@ You can handle the error according your requirement, and in the same time when y
 
 ### unsafe wrapper template
 If you don't want to call `check_error_code` each time you are calling some read or wite method sort of API have a `unsafe` wrapper template. For example code without `unsafe` will looks like following:
-
-`  std::error_code ec;`
-  `std::size_t read = in->read(ec, array, bytes);`
-  `io::check_error_code(ec);`
-  `std::size_t written = 0, wrt;`
-  `while(written != read) {`
-   `wrt = out->write(ec, array, read-written);`
-   `io::check_error_code(ec);`
-   `writtein += wrt;`
-   `array += wrt;`
-  `}`
-  
+```c++
+   std::error_code ec;
+  std::size_t read = in->read(ec, array, bytes);
+  io::check_error_code(ec);
+  std::size_t written = 0, wrt;
+  while(written != read) {
+    wrt = out->write(ec, array, read-written);
+    io::check_error_code(ec);
+    writtein += wrt;
+    array += wrt;
+  }
+ ``` 
 And with unsafe will looks like:
-`
+```c++
  std::error_code ec;
  io::unsafe<io::read_channel> src( std::move(in) );
  io::unsafe<io::write_channel> dst( std::move(out) );
@@ -218,7 +222,7 @@ And with unsafe will looks like:
    writtein += wrt;
    array += wrt;
  }
-`
+```
 
 # Console framework
 
@@ -285,5 +289,5 @@ There is a facade on top for event reader API to simplify reading data into POCO
 
 ### Writing XML and generating XSD schema from POCO classes
 
-Library using template meta-progrmming for a reflection like serializing POCO into XML. All what you need is provide the required XML stricture to XML writer complete example can be found at [xml_marshalling](https://github.com/incoder1/IO/tree/master/examples/xml_marshalling) .  When you have a C++ RTTI on, which is good idea for debugging build you can also generate XSD schema. 
+Library using template meta-programming for a reflection like serializing POCO into XML. All what you need is provide the required XML stricture to XML writer complete example can be found at [xml_marshalling](https://github.com/incoder1/IO/tree/master/examples/xml_marshalling) .  When you have a C++ RTTI on, which is good idea for debugging build you can also generate XSD schema. 
 NOTE! This functionality is not exception safe, unlike most parts of the library.  
