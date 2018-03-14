@@ -65,7 +65,7 @@ So as you can see, with this approach you have worst performance, and in the sam
 How to improve it? 
 For example you can store the string in `std::shared_ptr` or boost::shared_array, as well as you will need put this smart pointer into std::weak_ptr. This is not really useful, and you will spend more memory for `shared_ptr` reference count pointer i.e. std::atomic_size_t and it's class this pointer, as well as one more this pointer for std::weak_ptr class. 
 
-Another way - is io::const_string, io::const_string is actually a smart pointer similar to [boost::intrusive_ptr](http://www.boost.org/doc/libs/1_60_0/libs/smart_ptr/intrusive_ptr.html) with atomic embedded reference counting strategy. `io::const_string` is designed to be immutable, so it's copy constructor simply increases reference count (shallow copy) rather then deep copy original character array. Let's use const_string in our previews example:
+Another way - is io::const_string, io::const_string is actually a smart pointer similar to [boost::intrusive_ptr](http://www.boost.org/doc/libs/1_60_0/libs/smart_ptr/intrusive_ptr.html) with atomic embedded reference counting strategy. `io::const_string` is designed to be immutable, so it's copy constructor simply increases reference count (shallow copy) rather then deep copy original character array. Let's use const_string in our previous example:
 ```c++
 struct foo_t {
   io::const_string foo_str;
@@ -101,7 +101,7 @@ Another benefit of `const_string` - unlike std::string, const_string constructor
 It is expected that you will store [UTF-8 UNICODE](https://en.wikipedia.org/wiki/UTF-8)  characters (or [ASCII](https://ru.wikipedia.org/wiki/ASCII)/[Latin1](https://ru.wikipedia.org/wiki/ISO_8859-1)) inside const_string. When you need two or four bytes UNICODE representation, you are able to convert const_string into mutable `std::basic_string` using : 
 `convert_to_u16()`,  `convert_to_u32()` or `convert_to_ucs` member function for the system `wchar_t` UNICODE. 
 
-NOTE: GNU/Linux wchar_t is 32 bit long and storing UTF-32LE or UTF-32BE depending on CPU endian full UNICODE, when Windows wchar_t is always two bytes UTF-16LE no mater you are using MS VC++ or MingGW[64] compiler.
+NOTE: GNU/Linux wchar_t is 32 bit long and storing UTF-32LE or UTF-32BE depending on CPU endian, when Windows wchar_t is always two bytes UTF-16LE no matter whether you using MS VC++ or MingGW[64] compiler.
 
 
  
