@@ -63,9 +63,9 @@ void print_foo(const foo_t& foo) {
 So as you can see, with this approach you have worst performance, and in the same time you are using more memory. This is happening because std::string is designed to be mutable. So it is necessary to allocate another memory block, and deep copy original character array for the std::string, otherwise application behavior will be undefined.
 
 How to improve it? 
-For example you can store the string in std::shared_ptr or boost::shared_array, as well as you will need put this smart pointer into std::weak_ptr. This is not really useful, and you will spend more memory for sharef_ptr reference count pointer i.e. std::atomic_size_t and it's class this pointer, as well as one more this pointer for std::weak_ptr class. 
+For example you can store the string in `std::shared_ptr` or boost::shared_array, as well as you will need put this smart pointer into std::weak_ptr. This is not really useful, and you will spend more memory for `shared_ptr` reference count pointer i.e. std::atomic_size_t and it's class this pointer, as well as one more this pointer for std::weak_ptr class. 
 
-Another way - is io::const_string, io::const_string is actually a smart pointer similar to [boost::intrusive_ptr](http://www.boost.org/doc/libs/1_60_0/libs/smart_ptr/intrusive_ptr.html) with atomic reference embedded reference counting. io::const_string is designed to be immutable, so it's copy constructor simply increases reference count (shallow copy) rather then deep copy original character array. Let's use const_string in our previews example:
+Another way - is io::const_string, io::const_string is actually a smart pointer similar to [boost::intrusive_ptr](http://www.boost.org/doc/libs/1_60_0/libs/smart_ptr/intrusive_ptr.html) with atomic reference embedded reference counting. `io::const_string` is designed to be immutable, so it's copy constructor simply increases reference count (shallow copy) rather then deep copy original character array. Let's use const_string in our previews example:
 ```c++
 struct foo_t {
   io::const_string foo_str;
