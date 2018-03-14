@@ -79,9 +79,9 @@ int main(int argc, const char** argv) {
   foo_t foo;
   {
     char hello_word_str[] = "Hello world!";
-    // this will deep copy stack memory into new memory blocl   
+    // this will deep copy stack memory into new heap memory block   
     foo.foo_str = io::const_string(hello_word_str);
-    // ok, character array in stack, or "" when out of memory
+    // ok, character array in heap, or "" when out of memory
     print_foo(foo);
   }
   // ok, character array in stack, or "" when out of memory
