@@ -43,9 +43,9 @@ int main(int argc, const char** argv) {
   foo_t foo;
   {
     char hello_word_str[] = "Hello world!";
-    // this will deep copy stack memory i   
+    // this will deep copy stack memory into heap    
     foo.foo_str = hello_word_str;
-    // ok, since value still in stack memory
+    // ok, since foo_str character array in heap
     print_foo(foo);
   }
   // ok, since foo_str character array in heap, and not the stack
@@ -81,10 +81,10 @@ int main(int argc, const char** argv) {
     char hello_word_str[] = "Hello world!";
     // this will deep copy stack memory into new memory blocl   
     foo.foo_str = io::const_string(hello_word_str);
-    // ok, since value still in stack memory
+    // ok, character array in stack, or "" when out of memory
     print_foo(foo);
   }
-  // ok, since foo_str character array in heap, and not the stack
+  // ok, character array in stack, or "" when out of memory
   print_foo(foo);
   return 0;
 }
