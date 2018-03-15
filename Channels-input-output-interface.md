@@ -89,6 +89,19 @@ public:
 };
 
 /**
+* General interface to input and output operations on an resource
+* like a: file, socket, std in/out device, named pipe, shared memory blocks etc.
+**/
+class read_write_channel:public virtual channel, public read_channel, public write_channel {
+protected:
+	read_write_channel() noexcept;
+public:
+	virtual ~read_write_channel() noexcept = 0;
+	virtual std::size_t read(std::error_code& ec,uint8_t* const buff, std::size_t bytes) const noexcept override = 0;
+	virtual std::size_t write(std::error_code& ec, const uint8_t* buff,std::size_t size) const noexcept override = 0;
+};
+
+/**
  * General interface to input, output and position moving operations on an resource
  * like a: file, socket, shared memory blocks etc.
  **/
