@@ -53,10 +53,10 @@ static configuration read_configuration(io::unsafe<io::xml::reader>& rd) {
 		// read id field from attribute
 		io::const_string tmp = bev.get_attribute("id").first;
 	  	ret.id = size_t_cast::from_string( tmp.data() );
-                // read enabled field
+                // read enabled field from attribute
 	  	tmp = bev.get_attribute("enabled").first;
 	  	ret.enabled = bool_cast::from_string( tmp.data() );
-	  	// read name value from nesting tag
+	  	// read name field from nesting tag <name> tag
 		bev = rd.next_tag_begin(); // drop to next tag
 		  ret.name = std::string( rd.next_characters().data() );
 		rd.next_tag_end();
