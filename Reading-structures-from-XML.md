@@ -76,8 +76,7 @@ int main()
         // construct the low-level streaming parser
 	io::xml::s_event_stream_parser psr = io::xml::event_stream_parser::open(ec, std::move(src) );
 	io::check_error_code( ec );
-        // construct hi level XML reader, use unsafe wrapper to avoid multiple calls to 
-        // check_error_code
+        // construct high level XML reader, use unsafe wrapper to avoid multiple calls to check_error_code
         io::unsafe<io::xml::reader> rd( std::move(psr) );
 
         // a vector to store configuration structures  
