@@ -51,10 +51,10 @@ static configuration read_configuration(io::unsafe<io::xml::reader>& rd) {
 	configuration ret;
 	io::xml::start_element_event bev = rd.next_tag_begin();
 		// read id field from attribute
-		io::const_string tmp = bev.get_attribute("id").first;
+		io::const_string tmp = bev.get_attribute("","id").first;
 	  	ret.id = size_t_cast::from_string( tmp.data() );
                 // read enabled field from attribute
-	  	tmp = bev.get_attribute("enabled").first;
+	  	tmp = bev.get_attribute("", "enabled").first;
 	  	ret.enabled = bool_cast::from_string( tmp.data() );
 	  	// read name field from nesting tag <name> tag
 		bev = rd.next_tag_begin(); // drop to next tag
