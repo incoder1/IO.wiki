@@ -86,11 +86,11 @@ int main()
 	rd.next_tag_begin();
 
 	// De-serialize configurations in loop
-	for(int i=0; i < 2; i++)
-		configurations.push_back( read_configuration(rd) );
-
-	// check </configurations>
-	rd.next_tag_end();
+	rd.to_next_state();
+	while( rd.is_tag_begin_next() ) {
+           configurations.emplace_back( read_configuration(rd) );
+	   rd.to_next_state();
+	}
 
 	return 0;
 }
