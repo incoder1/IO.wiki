@@ -65,7 +65,7 @@ static configuration read_configuration(io::unsafe<io::xml::reader>& rd) {
 	return ret;
 }
 
-int main()
+int main(int argc, const char** argv)
 {
         // Open a configuration xml file, and construct XML reader object
 	io::file sf("test-config.xml");
