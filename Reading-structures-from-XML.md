@@ -1,5 +1,5 @@
 Assuming you have a program that has some configuration, and this configuration must be stored in some file and this file can be edited manually. You have a few configurations and only one of them is used, but you don't what to use more than one file to store them.
-Classical solution for this task would be properties / ini files. The core issue of such an approach, user can make a typo in such a file, and if this file is not really a trivial, user cannot check for the error before running a program. 
+Classical solution for this task would be properties [ini](https://en.wikipedia.org/wiki/INI_file) files. The core issue of such an approach, user can make a typo in such a file, and if this file is not really a trivial, user cannot check for the error before running a program. 
 Well known alternative for properties file - is XML. XML can be validated before your program is actually started. Including markup roles as well as for the content with XSD or legacy DTD. So you'd like to use XML and you don't want this XML have a big nesting level, so that it will be human readable and would not contain large amount of markup data. Other words you'd like to use XML attributes as well.
 
 So we will use following XML:
@@ -96,3 +96,4 @@ int main(int argc, const char** argv)
 }
 
 ```
+[Complette example](https://github.com/incoder1/IO/tree/master/examples/xml_parse_to_structures)
