@@ -96,4 +96,4 @@ int main(int argc, const char** argv)
 }
 
 ```
-[Complette example](https://github.com/incoder1/IO/tree/master/examples/xml_parse_to_structures)
+[Complete example](https://github.com/incoder1/IO/tree/master/examples/xml_parse_to_structures)
