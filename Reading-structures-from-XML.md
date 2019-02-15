@@ -18,7 +18,7 @@ So we will use following XML:
 
 Let's implement the configuration read using IO.  
 
-For example - configuration is represented as the following POCO structure:
+For example - configuration is represented as the following POD structure:
 
 ```c++
 struct configuration
@@ -29,7 +29,7 @@ struct configuration
 };
 ```
 
-And those structures should be stored in std::vector
+And those structures should be stored in the std::vector container
 
 Algorithm will be simple:
 * Open a file and construct XML reader
