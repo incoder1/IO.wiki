@@ -109,7 +109,7 @@ An XML:
         <rank>1</rank>
         <year>2008</year>
         <gdppc>141100</gdppc>
-        <neighbor name="Austria" direction="E"/>
+        <neighbor name="Austria" direction="E"></neighbor>
         <neighbor name="Switzerland" direction="W"/>
     </country>
     <country name="Singapore">
