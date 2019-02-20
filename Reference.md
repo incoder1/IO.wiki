@@ -158,7 +158,8 @@ If you don't want to call `check_error_code` each time you are calling some read
     writtein += wrt;
     array += wrt;
  }
-``
+```
+
 ## Transferring data between read and write channels. 
 
 If you need some simple operation like copy a file or write socket input into a file you can use `transfer` function. `transfer` taking a source input channel and destination write channel, together with error code and temporary buffer size as function arguments, and doing data transferring loop.
