@@ -77,7 +77,7 @@ If you implementing your own interface which is expected to be used with intrusi
  DECLARE_IPTR(foo);
  ...
  s_foo buz( new foo );
- op->foo();
+ buz->bar();
 ```
 
 # Byte buffer
