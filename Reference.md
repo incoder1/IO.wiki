@@ -55,30 +55,35 @@ IO also provides base class for simplify implementing reference on implementatio
  
 If you implementing your own interface which is expected to be used with intrusive smart pointer you can use following technique:
 ```c++
- class my_operation: public io::object {
+
+ class foo: public io::object {
  public:
-   constexpr my_operation() noexept:
-    io::object()
- {}
- void foo() 
- {}
- virtual ~my_operation() noexcept override;
+
+    constexpr foo() noexept:
+       io::object()
+    {}
+ 
+   void bar() 
+   {
+     // TODO: do something
+   }
+
+   virtual ~foo() noexcept override
+   {}
+
  };
  ...
- my_operation::~ my_operation()
- {}
- DECLARE_IPTR(my_operation);
+ DECLARE_IPTR(foo);
  ...
- s_my_operation op(new (std::nothrow) my_operation() );
- if(op)
-    op->foo();
+ s_foo buz( new foo );
+ op->foo();
 ```
 
 # Byte buffer
 
 Byte buffer is dynamic memory array container with uint8_t background data array. Unlike std::vector or another STL containers byte buffer designed especially for input and output operations.  
 
-Difference from std::vector<uint8_t>
+Difference from `std::vector<uint8_t>`
 * Byte buffer is non copyable, but movable. E.g you if you need put a buffer a function parameter you should use reference or move reference;
 * Unlike Vector byte buffer grow strategy e.g. memory allocation and reallocation is under your direct control; 
 * Unlike any STL containers all byte buffer method never throws, including std::bad_alloc, and can be used when exceptions support is off by compiler options;  
@@ -98,7 +103,7 @@ Typical usage of byte_buffer:
 ```
 or
 ```c++
-std::error_code ec;
+ std::error_code ec;
  io::byte_buffer buff = io::byte_buffer::allocate(ec, 1024);
  // read some bytes from readable channel
  std::size_t read = in->read(ec, buff.position.get(), buff.capacity() );
@@ -165,12 +170,15 @@ If you don't want to call `check_error_code` each time you are calling some read
 If you need some simple operation like copy a file or write socket input into a file you can use `transfer` function. `transfer` taking a source input channel and destination write channel, together with error code and temporary buffer size as function arguments, and doing data transferring loop.
 
 ## Compatibility with C++ standard library streams
-`<stream.hpp>` header constants templates which can be used to fast build std::istream and std::ostream streams on top of read and write channels. There is pre-defined type definitions for char, wchar_t, char16_t and char32_t streams.
+
+`<stream.hpp>` header constants templates which can be used to fast build `std::istream` and `std::ostream` streams on top of read and write channels. 
+
+There are pre-defined type definitions for char, `wchar_t`, `char16_t` and `char32_t` streams.
 
 // TBD
 
 ## Files
-Most common usage of input/output system is files.  files.hpp header provides operating system depended file descriptor API.
+Most common usage of input/output system is files. `files.hpp` header provides operating system depended file descriptor API.
 File class has same API for Microsoft Windows or POSIX like operating system (GNU/Linux, MacOS X, FreeBSD etc) but different implementations.
 
 // TBD 
@@ -179,7 +187,7 @@ File class has same API for Microsoft Windows or POSIX like operating system (GN
 
 IO provides TCP/IP sockets channel. Implementation is bases on system sockets API. I.e. winsocks2 on MS Windows and Berklay sockets on POSIX. At the moment only synchronous TCP client side socket channel implemented. 
 
-sockets.hpp header declares networking interfaces
+`sockets.hpp` header declares networking interfaces
 
 For example:
 ```c++
@@ -198,6 +206,8 @@ If you need a secured encrypted TCP/IP i.e. TLS/SSL sockets you can use the <net
 
 Generally obtaining a secure connection channel looks like following:
 
+// FIXME : refactor the API to simplify
+
 ```c++
 const io::net::secure::service *sec_service = io::net::secure::service::instance(ec);
 io::check_error_code( ec );
@@ -212,13 +222,15 @@ io::s_read_write_channel sch = sec_service->new_client_connection(ec, std::move(
 IO has a class for work with Unique Resource Identifiers (URI/URL). Interface can be found at <net/uri.hpp> header. 
 Class is able to split/parse a URI on sections and contains a list of ports for well known protocols. 
 
+// TBD: description and usage examples, default scheme ports etc
+
 # Console framework
 
-IO provides a console read and write channels for console (terminal) mode. To access console API include <console.hpp> header. IO console have next advantages over the standard library std::cin/std::cout/std::cerr streams.
+IO provides a console read and write channels for console (terminal) mode. To access console API include the `console.hpp` header. IO console have next advantages over the standard library `std::cin/std::cout/std::cerr` streams.
 
 Console framework have following advantages
 
-* Locale is fully under your control, i.e. nether C library nor default std::imbique used.
+* Locale is fully under your control, i.e. nether C library nor default `std::imbique` used.
 * Support for TTY colors
 * Support for UNICODE input and output, including windows console applications 
 * You can output a huge amount of text into console without multiple flushing stream buffers on their overflow   
@@ -229,21 +241,24 @@ Console have following traits
 * On Windows a GUI application will allocate a console i.e. application windows + an additional console window;
 * If you put some binary data like float or integers directly to console binary channels, without converting them into string values result is undefined;
 
-### Alternative cin, cout and cerr
+### Alternative `cin`, `cout` and `cerr`
 
 There are standard library like console streams provided by io::console class. All of them supports UTF-8 input data, character set reconverting (trans-coding) will be done automatically.
 
 # Text 
+
 ## Character sets and UNICODE
 
-IO contains the API for converting string data between different code-pages. Conversations is build on top if iconv raw C API. POSIX libc/libc++ provides iconv out of the box, when MS Windows needs iconv as an additional dll.
-If you simply need to convert between const char*/const wchar_t*/const char16_t*/const char32_t* raw C character arrays you can use transcode family functions can be found at charsetcvt.hpp header. API for standard library strings std::string can be found at <text.hpp> header.
+// TBD: better descriptions examples etc.
 
-// TBD
+IO contains the API for converting string data between different code-pages. Conversations is build on top if iconv raw C API. POSIX libc/libc++ provides iconv out of the box, when MS Windows needs iconv as an additional dll.
+If you simply need to convert between `const char*/const wchar_t*/const char16_t*/const char32_t*` raw C character arrays you can use `transcode` family functions can be found at `charsetcvt.hpp` header. API for standard library strings std::string can be found in the `text.hpp` header.
 
 ## Non cryptographic string hashing
 If you need to have a predictable and fast non cryptographic hash functions for strings or arrays of raw data, you can found an API in hashing.hpp header. 
 `hash_bytes` function provides MurMur32 hash function for 32-bit CPU architecture,  and Google City Hash for 64-bit CPU architecture.
+
+// TBD: example 
 
 ## Constant string
 constant_string is container for dynamically allocated raw C style zero ending string. const_string is nether std::string nor C++ 17 string_view. It is considered you will store some UTF-8 character in this string. Benefit from this class is following: 
@@ -254,11 +269,13 @@ constant_string is container for dynamically allocated raw C style zero ending s
 [Find out more](https://github.com/incoder1/IO/wiki/Constant-string-and-UNICODE-strings)
  
 ## Save memory with dynamic string pooling 
+
 If you program expecting to work with big amount of same strings allocated in dynamic memory, you can use IO string pooling. String pooling is build on top std::unordered_map and storing cached_string classes. cached_string in many aspects is similar to const_string, but unlike const_string a few functions implemented differently. For example comparing to cache_string object will bring to comparing to underlying pointers instead of referencing to std::strcmp. 
 
-// TBD
+// TBD: example
 
 # XML 
+
 IO contains functionality is reading and writing eXtensible Markup Language (XML) data format. IO XML is differ from most another C/C++ librarians for XML parsing and XML processing.
 
 ### What is inside
@@ -268,7 +285,7 @@ IO contains functionality is reading and writing eXtensible Markup Language (XML
 * Support for exceptions and rtti compiler options off for XML parsing and XML reading
 * Writing XML from POD classes using template meta-programming techniques, XML format can be specified i.e. use tags or tag attributes
 * Generating XSD schema from POD types using template meta-programming techniques
-* Auto detecting latin1/ASCII/CP-1252/UTF-8/UTF-[16|32][LE|BE] XML file encoding
+* Auto detecting _latin1/ASCII/CP-1252/UTF-8/UTF-[16|32][LE|BE]_ XML file encoding
 * Lexical cast API for XML
 
 ### Differences from full XML processors
