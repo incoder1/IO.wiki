@@ -97,15 +97,12 @@ void print_foo(const foo_t& foo) {
 ```
 
 Another benefit of `const_string` - unlike std::string, const_string constructor never throws including out of memory situation. This allows you to use const_string with compiler RTTI and exceptions off mode, without custom error handing by custom new and terminate handlers. So if you'd' like to check that const_string was successfully constructed, you always able to call `empty()` method. This method check underlying memory array is nullptr, witch is defined behavior for the `new (std::nothrow) char[size]` or `malloc` out of memory state. In the same time, io::const_string constructor will call a std::new_handler in case of out of memory.
-
-## Small string optimization (SSO) [in collada branch] 
-To reduce memory usage and improve general performance by minimize atomic reference counting operations, const_string uses small string optimization technique in addition to copy on write. SSO applied for 14 (64 bit)/7(32 bit) chararter long strings.
  
-
 It is expected that you will store [UTF-8 UNICODE](https://en.wikipedia.org/wiki/UTF-8)  characters (or [ASCII](https://ru.wikipedia.org/wiki/ASCII)/[Latin1](https://ru.wikipedia.org/wiki/ISO_8859-1)) inside const_string. When you need two or four bytes UNICODE representation, you are able to convert const_string into mutable `std::basic_string` using : 
 `convert_to_u16()`,  `convert_to_u32()` or `convert_to_ucs` member function for the system `wchar_t` UNICODE. 
 
 NOTE: GNU/Linux wchar_t is 32 bit long and storing UTF-32LE or UTF-32BE depending on CPU endian, when Windows wchar_t is always two bytes UTF-16LE no matter whether you using MS VC++ or MingGW[64] compiler.
 
 
- 
+### Small string optimization (SSO) [in collada branch] 
+To reduce memory usage and improve general performance by minimize atomic reference counting operations, const_string uses small string optimization technique in addition to copy on write. SSO applied for 14 (64 bit)/7(32 bit) chararter long strings. 
