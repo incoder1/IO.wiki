@@ -104,5 +104,5 @@ It is expected that you will store [UTF-8 UNICODE](https://en.wikipedia.org/wiki
 NOTE: GNU/Linux wchar_t is 32 bit long and storing UTF-32LE or UTF-32BE depending on CPU endian, when Windows wchar_t is always two bytes UTF-16LE no matter whether you using MS VC++ or MingGW[64] compiler.
 
 
-### Small string optimization (SSO) [in collada branch] 
-To reduce memory usage and improve general performance by minimize atomic reference counting operations, const_string uses small string optimization technique in addition to copy on write. SSO applied for 14 (64 bit)/7(32 bit) chararter long strings. 
+### Small string optimization (SSO) 
+To reduce memory usage and improve general performance by minimize atomic reference counting operations, const_string uses small string optimization technique in addition to copy on write. SSO applied for 14 (64 bit)/7(32 bit) character long strings. 
