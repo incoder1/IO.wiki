@@ -1,8 +1,9 @@
 Assuming you have a program that has some configuration, and this configuration must be stored in some file and this file can be edited manually. You have a few configurations and only one of them is used, but you don't what to use more than one file to store them.
 Classical solution for this task would be properties [ini](https://en.wikipedia.org/wiki/INI_file) files. The core issue of such an approach, user can make a typo in such a file, and if this file is not really a trivial, user cannot check for the error before running a program. 
-Well known alternative for properties file - is XML. XML can be validated before your program is actually started. Including markup roles as well as for the content with XSD or legacy DTD. So you'd like to use XML and you don't want this XML have a big nesting level, so that it will be human readable and would not contain large amount of markup data. Other words you'd like to use XML attributes as well.
 
-So we will use following XML:
+Well known alternative for properties file - is XML. XML can be validated before your program is started. 
+ 
+So we will use following XML for the demonstration proposes:
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -15,10 +16,7 @@ So we will use following XML:
 	</configuration>
 </configurations>
 ```
-
-Let's implement the configuration read using IO.  
-
-For example - configuration is represented as the following POD structure:
+And we would like to read those configurations to following POD structures
 
 ```c++
 struct configuration
@@ -29,40 +27,43 @@ struct configuration
 };
 ```
 
-And those structures should be stored in the std::vector container
+As well as, we have more then one configuration in our file we can store them in the STL container, like std::vector for example.
 
-Algorithm will be simple:
-* Open a file and construct XML reader
-* Define a function to read xml attributes and nesting tags
-* Read xml tags into structures, and save them in std::vector
+IO XML parser is a streaming - unlike DOM aproach you don't have to parse a whole XML document into a DOM tree and then extract the data you interested from this tree. DOM approach have many advantages when you are working some kind of documents of non fixed format i.e. word processor or spreadsheet document files, and in the same time it uses big amount of memory. IO parser is also a pull parser e.g. iterator like. Unlike SAX approach you don't have to provide any callbacks, you are asking parser for next operation instead. It allows you to skip some XML data, you are not interested, without wasting memory for temporary DOM tree as well as without caling additional callback call from parser whenever you need them or not.
+
+How to parse the XML using IO. 
+
+* Open a file and construct an XML reader
+* Define a function to read XML attributes and nesting tags, this function will use parser and not the wises versa
+* Read XML elements and their attributes into structures, and save them into std::vector
 
 The code will looks like following:
 
 ```c++
-// for converting characters into std::size_t
-// can be replaced with boost lexical_cast
-// or std::string_stream etc.
+//  cast_traits is used for converting characters into std::size_t
+// it is optional and can be replaced with: boost lexical_cast, std::string_stream etc, std::strtoull etc
 typedef io::xml::lexical_cast_traits<std::size_t> size_t_cast;
 // same this for bool type
 typedef io::xml::lexical_cast_traits<bool> bool_cast;
 
-// Read a single configuration structure from XML reader
+// This function reads a single configuration structure from XML reader
+// \param rd an XML reader unsafe wrapper which is used to parse XML stream data 
 static configuration read_configuration(io::unsafe<io::xml::reader>& rd) {
 	configuration ret;
-	io::xml::start_element_event bev = rd.next_tag_begin();
-		// read id field from attribute
-		io::const_string tmp = bev.get_attribute("","id").first;
-	  	ret.id = size_t_cast::from_string( tmp.data() );
-                // read enabled field from attribute
-	  	tmp = bev.get_attribute("", "enabled").first;
-	  	ret.enabled = bool_cast::from_string( tmp.data() );
-	  	// read name field from nesting tag <name> tag
-		bev = rd.next_tag_begin(); // drop to next tag
-		  ret.name = std::string( rd.next_characters().data() );
-		rd.next_tag_end();
-	// drop to </configuration>
-	rd.next_tag_end();
-	return ret;
+	// taking next start XML element event from the stream and check whether it points to a <configuration>
+	io::xml::start_element_event sev = rd.next_expected_tag_begin("","configuration");
+	// obtain id="123" attribute value
+	io::const_string tmp = sev.get_attribute("","id").first;
+	ret.id = size_t_cast::from_string( tmp.data() );
+	// obtain enabled="true|false" attribute value
+	tmp = sev.get_attribute("","enabled").first;
+	ret.enabled = bool_cast::from_string( tmp.data() );
+	// read nesting <name>name</name> tag value
+	rd.next_expected_tag_begin("","name");
+		ret.name = std::string( rd.next_characters().data() );
+	rd.next_expected_tag_end("","name");
+	// check next is </configuration> tag end
+	rd.next_expected_tag_
 }
 
 int main(int argc, const char** argv)
@@ -76,23 +77,35 @@ int main(int argc, const char** argv)
         // construct the low-level streaming parser
 	io::xml::s_event_stream_parser psr = io::xml::event_stream_parser::open(ec, std::move(src) );
 	io::check_error_code( ec );
-        // construct high level XML reader, use unsafe wrapper to avoid multiple calls to check_error_code
-        io::unsafe<io::xml::reader> rd( std::move(psr) );
+	try {
+          // unsafe wrapper used to avoid checking for error code after each XML parsing operation
+          // which may fail   
+	  io::unsafe<io::xml::reader> rd( std::move(psr) );
+          // goto XML root element <configurations>, if root element have another name i.e.
+          // we are parsing wrong or corrupt XML file reader will throw
+          rd.next_expected_tag_begin("","configurations");
+          // this vector will contain XML parsing result
+	  std::vector<configuration> configurations;
 
-        // a vector to store configuration structures  
-        std::vector<configuration> configurations;
-	
-        // Drop reader to <configurations>
-	rd.next_tag_begin();
+	  // read all configurations from the XML stream one by one
+	  rd.to_next_state();
+	  while( rd.is_tag_begin_next() ) {
+		configurations.emplace_back( read_config(rd) );
+		rd.to_next_state();
+	  }
+	// simply to check XML root element name 
+	rd.next_expected_tag_end("","configurations");
 
-	// De-serialize configurations in loop
-	rd.to_next_state();
-	while( rd.is_tag_begin_next() ) {
-           configurations.emplace_back( read_configuration(rd) );
-	   rd.to_next_state();
+	// Display results
+	for(configuration cnf: configurations) {
+	    std::cout << '\t' << cnf << std::endl;
 	}
 
-	return 0;
+     } catch(std::exception& exc) {
+        // if there were any parsing errors - output it into error stream and exist application 
+	std::cerr << exc.what() << std::endl;
+	return -1;
+     }
 }
 
 ```
