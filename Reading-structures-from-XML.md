@@ -48,9 +48,10 @@ typedef io::xml::lexical_cast_traits<bool> bool_cast;
 
 // This function reads a single configuration structure from XML reader
 // \param rd an XML reader unsafe wrapper which is used to parse XML stream data 
-static configuration read_configuration(io::unsafe<io::xml::reader>& rd) {
+static configuration read_config(io::unsafe<io::xml::reader>& rd)
+{
 	configuration ret;
-	// taking next start XML element event from the stream and check whether it points to a <configuration>
+	// taking next start element event and check whether it <configuration>
 	io::xml::start_element_event sev = rd.next_expected_tag_begin("","configuration");
 	// obtain id="123" attribute value
 	io::const_string tmp = sev.get_attribute("","id").first;
@@ -63,7 +64,8 @@ static configuration read_configuration(io::unsafe<io::xml::reader>& rd) {
 		ret.name = std::string( rd.next_characters().data() );
 	rd.next_expected_tag_end("","name");
 	// check next is </configuration> tag end
-	rd.next_expected_tag_
+	rd.next_expected_tag_end("","configuration");
+	return ret;
 }
 
 int main(int argc, const char** argv)
