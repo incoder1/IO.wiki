@@ -131,7 +131,7 @@ You can handle the error according your requirement, and in the same time when y
 * Textual input/output should be based on top of binary API without specific constructor flags;
 * Smart pointers (smart references) rather than raw pointer on reference or scoped resource owning like foo(std::fostream&) for polymorphic class objects
 
-## Channels
+## Channel abstaction
 IO input output API interface based on a channel abstraction. A channel is a pure virtual class which provides a binary input output capabilities.
 
 * read_channel - provides basic synchronous read operation;
