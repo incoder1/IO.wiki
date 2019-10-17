@@ -27,9 +27,9 @@ struct configuration
 };
 ```
 
-As well as, we have more then one configuration in our file we can store them in the STL container, like std::vector for example.
+As well as, we have more than one configuration in our file we can store them in the STL container, like std::vector for example.
+IO XML parser is a streaming - unlike DOM approach you don't have to parse a whole XML document into a DOM tree and then extract the data you interested from this tree. DOM approach have many advantages when you are working some kind of documents of non-fixed format i.e. word processor or spreadsheet document files, and in the same time it uses big amount of memory. IO parser is also a pull parser. Unlike SAX approach you don't have to provide any callbacks, you are asking parser for next operation instead like you do with an iterator. Streaming pull parsing refers to a programming model in which a client application calls methods on an XML parsing library when it needs to interact with an XML infoset; that is, the client only gets (pulls) XML data when it explicitly asks for it.
 
-IO XML parser is a streaming - unlike DOM approach you don't have to parse a whole XML document into a DOM tree and then extract the data you interested from this tree. DOM approach have many advantages when you are working some kind of documents of non fixed format i.e. word processor or spreadsheet document files, and in the same time it uses big amount of memory. IO parser is also a pull parser e.g. iterator like. Unlike SAX approach you don't have to provide any callbacks, you are asking parser for next operation instead. Streaming pull parsing refers to a programming model in which a client application calls methods on an XML parsing library when it needs to interact with an XML infoset; that is, the client only gets (pulls) XML data when it explicitly asks for it.
 
 How to parse the XML using IO. 
 
