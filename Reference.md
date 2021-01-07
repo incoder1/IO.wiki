@@ -23,7 +23,7 @@ Download and install [MSYS2](http://www.msys2.org/) if not yet. Install Gnu Comp
 
 Then install GNU lib-iconv and gnutls-devel packages using pacman, using following commands:
 
-`pacman -S pack-config mingw-iconv gnutls-devel`
+`pacman -S mingw-w64-x86_64-gnutls`
 
 Now you can build library using GNU make or cmake like described in [README.md](https://github.com/incoder1/IO/blob/master/README.md)
 
